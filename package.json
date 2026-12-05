@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "nuxt build",
+    "generate": "nuxt generate",
     "dev": "nuxt dev",
     "postinstall": "nuxt prepare",
     "typecheck": "vue-tsc --noEmit -p .nuxt/tsconfig.json"
