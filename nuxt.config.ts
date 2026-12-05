@@ -31,6 +31,22 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
   ssr: true,
+  nitro: {
+    preset: 'static',
+    prerender: {
+      crawlLinks: true,
+      failOnError: true,
+      routes: [
+        '/',
+        '/eglise',
+        '/contact',
+        '/rendez-vous',
+        '/actualites',
+        '/predications',
+        '/articles',
+      ],
+    },
+  },
   css: ['primeicons/primeicons.css', '~/assets/css/main.css'],
   modules: ['@primevue/nuxt-module', '@nuxtjs/google-fonts'],
   primevue: {
