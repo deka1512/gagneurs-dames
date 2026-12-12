@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { resolve } from 'node:path'
 
@@ -108,3 +108,19 @@ const result = spawnSync('npx', ['nuxt', 'generate'], {
 
 if (result.error) throw result.error
 if (result.status !== 0) process.exit(result.status || 1)
+
+const missingRoutes = routes.filter((route) => {
+  const relativePath = route === '/' ? 'index.html' : resolve(decodeURIComponent(route.slice(1)), 'index.html')
+  return !existsSync(resolve('.output/public', relativePath))
+})
+
+if (missingRoutes.length) {
+  console.error('Routes non générées :', missingRoutes.join(', '))
+  process.exit(1)
+}
+
+if (!existsSync(resolve('.output/public/robots.txt')) || !existsSync(resolve('.output/public/sitemap.xml'))) {
+  throw new Error('Les fichiers robots.txt et sitemap.xml doivent être présents dans .output/public.')
+}
+
+console.log(`Vérification SSG réussie : ${routes.length} routes générées.`)
