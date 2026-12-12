@@ -37,10 +37,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .button-light:hover{color:var(--ga-navy);background:#edf4f8}
 .text-link{display:inline-flex;align-items:center;gap:9px;margin-top:18px;color:var(--ga-blue);font-size:13px;font-weight:900}
 .text-link:hover{gap:13px;color:var(--ga-coral)}
-.card-meta{display:block;color:#81909b;font-size:11px;font-weight:800;letter-spacing:.04em}
+.card-meta{display:block;color:#647786;font-size:11px;font-weight:800;letter-spacing:.04em}
 .editorial-note{display:flex;align-items:flex-start;gap:10px;margin-top:24px;padding:13px 15px;border:1px solid #e6d9c3;border-radius:8px;color:#776344;background:#fbf7ef;font-size:12px;line-height:1.6}
 .editorial-note i{margin-top:3px;color:#b58a48}
-.content-source-note{display:flex;align-items:flex-start;gap:9px;margin-top:30px;color:#7b8993;font-size:11px;line-height:1.6}
+.content-source-note{display:flex;align-items:flex-start;gap:9px;margin-top:30px;color:#647786;font-size:11px;line-height:1.6}
 .content-source-note i{margin-top:3px;color:var(--ga-blue)}
 /* Header and footer */
 .header-topbar{color:#dce8f0;background:var(--ga-navy-deep);font-size:11px}
@@ -89,7 +89,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 /* Home */
 .hero{position:relative;min-height:min(760px,calc(100svh - 113px));display:flex;flex-direction:column;justify-content:center;overflow:hidden;color:#fff;background:#102b40}
 .hero:after{position:absolute;inset:0;content:'';background:linear-gradient(90deg,rgba(9,29,44,.91) 0%,rgba(12,39,58,.76) 47%,rgba(12,39,58,.28) 100%),linear-gradient(0deg,rgba(9,29,44,.48),transparent 45%);pointer-events:none}
-.hero-image{position:absolute;inset:0;background-image:url('https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=2200&q=85');background-position:center 43%;background-size:cover;transform:scale(1.015)}
+.hero-image{position:absolute;inset:0;background-image:url('https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=1800&q=75');background-position:center 43%;background-size:cover;transform:scale(1.015)}
 .hero-content,.hero-bottom{position:relative;z-index:1}
 .hero-content{padding-top:105px;padding-bottom:130px}
 .hero-kicker{display:inline-flex;align-items:center;gap:9px;color:#d7e6ef;font-size:10px;font-weight:900;letter-spacing:.16em}
@@ -150,9 +150,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 .page-hero{position:relative;overflow:hidden;padding:clamp(78px,10vw,128px) 0;color:#fff;background:linear-gradient(110deg,#102b40,#183b56)}
 .page-hero:after{position:absolute;inset:0;content:'';background:linear-gradient(90deg,rgba(10,31,47,.94),rgba(16,43,64,.73) 62%,rgba(16,43,64,.38))}
 .page-hero:before{position:absolute;inset:0;content:'';background-position:center;background-size:cover;opacity:.35}
-.page-hero-church:before{background-image:url('https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=1800&q=80')}
-.page-hero-news:before{background-image:url('https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&w=1800&q=80')}
-.page-hero-sermons:before{background-image:url('https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=1800&q=80')}
+.page-hero-church:before{background-image:url('https://images.unsplash.com/photo-1438232992991-995b7058bbb3?auto=format&fit=crop&w=1500&q=75')}
+.page-hero-news:before{background-image:url('https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&w=1500&q=75')}
+.page-hero-sermons:before{background-image:url('https://images.unsplash.com/photo-1507692049790-de58290a4334?auto=format&fit=crop&w=1500&q=75')}
 .page-hero-content{position:relative;z-index:1}
 .page-hero h1{max-width:800px;margin:18px 0;color:#fff;font-size:clamp(43px,6.5vw,72px);font-weight:700;line-height:1.02}
 .page-hero-content>p{max-width:620px;margin:0;color:#ffffffc9;font-size:16px;line-height:1.8}

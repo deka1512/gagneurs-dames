@@ -53,13 +53,15 @@ NUXT_PUBLIC_SITE_URL=https://www.votre-domaine.cd
 
 Nuxt mappe automatiquement ces variables vers `runtimeConfig.wordpressUrl` et `runtimeConfig.public.siteUrl`. Ne placez jamais de secret dans une variable préfixée par `NUXT_PUBLIC_`.
 
+Pour générer le site statique, `NUXT_WORDPRESS_URL` doit pointer vers le WordPress qui expose l'API REST. Le script `scripts/generate-static.mjs` récupère tous les slugs publiés, ajoute les routes dynamiques au prérendu Nuxt et construit `public/sitemap.xml` ainsi que `public/robots.txt`. La génération échoue volontairement si WordPress est absent ou inaccessible, afin d'éviter un déploiement silencieux avec des contenus de démonstration.
+
 ## Commandes utiles
 
 ```bash
 npm run dev        # serveur de développement
 npm run typecheck  # vérification TypeScript / Vue
-npm run build      # compilation de production
-npm run preview    # aperçu du build (si le script est ajouté)
+npm run build      # compilation Nuxt
+npm run generate   # génère le site statique, le sitemap et robots.txt (WordPress requis)
 ```
 
 ## Pages disponibles
@@ -93,6 +95,15 @@ npm run preview    # aperçu du build (si le script est ajouté)
 ├── nuxt.config.ts
 └── package.json
 ```
+
+## Déploiement GitHub Actions / o2switch
+
+Configurer les secrets GitHub du dépôt :
+
+- `NUXT_WORDPRESS_URL` : URL racine du WordPress headless.
+- `FTP_SERVER`, `FTP_USERNAME`, `FTP_PASSWORD` et `FTP_REMOTE_DIR` : paramètres FTPS o2switch déjà utilisés par le workflow.
+
+La variable de dépôt `NUXT_PUBLIC_SITE_URL` peut être définie sur `https://cga.bydeka.net` (cette valeur est aussi le défaut). Le workflow de déploiement valide la configuration WordPress, lance le prérendu complet, vérifie les pages, le sitemap et robots.txt, puis transfère `.output/public/` en FTPS.
 
 ## WordPress Headless
 

@@ -23,6 +23,9 @@ jobs:
   generate:
     name: Generate Nuxt static site
     runs-on: ubuntu-latest
+    env:
+      NUXT_WORDPRESS_URL: ${{ secrets.NUXT_WORDPRESS_URL }}
+      NUXT_PUBLIC_SITE_URL: ${{ vars.NUXT_PUBLIC_SITE_URL || 'https://cga.bydeka.net' }}
 
     steps:
       - name: Checkout repository
@@ -36,6 +39,10 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Validate WordPress configuration
+        run: |
+          test -n "$NUXT_WORDPRESS_URL" || { echo "Missing GitHub secret NUXT_WORDPRESS_URL"; exit 1; }
 
       - name: Check TypeScript
         run: npm run typecheck
@@ -52,6 +59,8 @@ jobs:
           test -f .output/public/actualites/index.html
           test -f .output/public/predications/index.html
           test -f .output/public/articles/index.html
+          test -f .output/public/robots.txt
+          test -f .output/public/sitemap.xml
           echo "Static output ready:"
           find .output/public -maxdepth 3 -name index.html | sort
 

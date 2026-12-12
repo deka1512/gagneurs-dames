@@ -44,6 +44,7 @@ export default defineNuxtConfig({
         '/actualites',
         '/predications',
         '/articles',
+        ...(process.env.NUXT_PRERENDER_ROUTES?.split(',').filter(Boolean) ?? []),
       ],
     },
   },
@@ -69,7 +70,7 @@ export default defineNuxtConfig({
   runtimeConfig: {
     wordpressUrl: '',
     public: {
-      siteUrl: 'http://localhost:3000',
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://cga.bydeka.net',
     },
   },
   app: {

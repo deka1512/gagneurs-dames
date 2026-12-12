@@ -23,7 +23,7 @@ export const articles: ChurchArticle[] = [
     publishedAt: '2026-11-11',
     readingTime: '4 min de lecture',
     excerpt: 'La mission chrétienne ne commence pas nécessairement au loin. Elle prend forme dans nos familles, nos quartiers et chaque rencontre où nous pouvons témoigner de l’amour du Christ.',
-    image: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1400&q=85',
+    image: 'https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1000&q=75',
     imageAlt: 'Des personnes réunies dans un moment de partage',
     sections: [
       { heading: 'Une vision qui devient une manière de vivre', paragraphs: [
@@ -47,7 +47,7 @@ export const articles: ChurchArticle[] = [
     publishedAt: '2026-11-08',
     readingTime: '3 min de lecture',
     excerpt: 'Lire la Bible, la méditer et la mettre en pratique nous aide à construire une foi enracinée et à discerner notre manière d’avancer.',
-    image: 'https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=1400&q=85',
+    image: 'https://images.unsplash.com/photo-1504052434569-70ad5836ab65?auto=format&fit=crop&w=1000&q=75',
     imageAlt: 'Une Bible ouverte dans une atmosphère paisible',
     sections: [
       { heading: 'Écouter avant d’agir', paragraphs: [
@@ -71,7 +71,7 @@ export const articles: ChurchArticle[] = [
     publishedAt: '2026-11-04',
     readingTime: '4 min de lecture',
     excerpt: 'Partager l’Évangile demande de la conviction, mais aussi de l’écoute, du respect et une attention sincère à la réalité de chaque personne.',
-    image: 'https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=1400&q=85',
+    image: 'https://images.unsplash.com/photo-1527529482837-4698179dc6ce?auto=format&fit=crop&w=1000&q=75',
     imageAlt: 'Un rassemblement de personnes dans un moment de communion',
     sections: [
       { heading: 'Un message porté par l’amour', paragraphs: [
@@ -95,7 +95,7 @@ export const articles: ChurchArticle[] = [
     publishedAt: '2026-10-29',
     readingTime: '3 min de lecture',
     excerpt: 'Le service chrétien se manifeste aussi dans les gestes discrets : accueillir, écouter, accompagner et prendre soin de ceux qui nous entourent.',
-    image: 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1400&q=85',
+    image: 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?auto=format&fit=crop&w=1000&q=75',
     imageAlt: 'Des bénévoles réunis autour d’une action solidaire',
     sections: [
       { heading: 'Le service commence par l’attention', paragraphs: [
@@ -119,7 +119,7 @@ export const articles: ChurchArticle[] = [
     publishedAt: '2026-10-22',
     readingTime: '3 min de lecture',
     excerpt: 'La prière nous aide à déposer nos préoccupations devant Dieu, à exprimer notre reconnaissance et à porter les autres dans l’intercession.',
-    image: 'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1400&q=85',
+    image: 'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1000&q=75',
     imageAlt: 'La lumière du matin sur un paysage paisible',
     sections: [
       { heading: 'Un temps pour se rendre disponible', paragraphs: [
