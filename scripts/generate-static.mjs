@@ -85,12 +85,6 @@ const sitemap = [
   '',
 ].join('\n')
 
-writeFileSync(resolve('public/sitemap.xml'), sitemap)
-writeFileSync(
-  resolve('public/robots.txt'),
-  `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`,
-)
-
 console.log(`WordPress : ${posts.length} publications récupérées.`)
 console.log(`Prérendu : ${routes.length} routes éditoriales et institutionnelles.`)
 console.log(`Sitemap : ${siteUrl}/sitemap.xml`)
@@ -110,7 +104,7 @@ if (result.error) throw result.error
 if (result.status !== 0) process.exit(result.status || 1)
 
 const missingRoutes = routes.filter((route) => {
-  const relativePath = route === '/' ? 'index.html' : resolve(decodeURIComponent(route.slice(1)), 'index.html')
+  const relativePath = route === '/' ? 'index.html' : `${decodeURIComponent(route.slice(1))}/index.html`
   return !existsSync(resolve('.output/public', relativePath))
 })
 
@@ -118,6 +112,12 @@ if (missingRoutes.length) {
   console.error('Routes non générées :', missingRoutes.join(', '))
   process.exit(1)
 }
+
+writeFileSync(resolve('.output/public/sitemap.xml'), sitemap)
+writeFileSync(
+  resolve('.output/public/robots.txt'),
+  `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`,
+)
 
 if (!existsSync(resolve('.output/public/robots.txt')) || !existsSync(resolve('.output/public/sitemap.xml'))) {
   throw new Error('Les fichiers robots.txt et sitemap.xml doivent être présents dans .output/public.')
