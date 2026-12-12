@@ -1,4 +1,4 @@
-name: Gagneurs d'Âmes - Generate and deploy static site
+name: Gagneurs d’Âmes - Build and deploy static site
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Simulation only (no files transferred)"
+        description: "Simuler le déploiement sans transférer de fichiers"
         required: false
         type: boolean
         default: false
@@ -20,9 +20,10 @@ permissions:
   contents: read
 
 jobs:
-  generate:
-    name: Generate Nuxt static site
+  build:
+    name: Build - Generate Nuxt static site
     runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
@@ -34,26 +35,163 @@ jobs:
           node-version: 24
           cache: npm
 
+      - name: Show build environment
+        run: |
+          echo "Node: $(node --version)"
+          echo "npm: $(npm --version)"
+          echo "Commit: $GITHUB_SHA"
+          echo "Branch: $GITHUB_REF_NAME"
+
       - name: Install dependencies
         run: npm ci
 
-      - name: Check TypeScript
+      - name: TypeScript validation
         run: npm run typecheck
 
       - name: Generate static site
         run: npm run generate
 
-      - name: Verify generated pages
+      - name: Validate generated output
+        shell: bash
         run: |
-          test -f .output/public/index.html
-          test -f .output/public/eglise/index.html
-          test -f .output/public/contact/index.html
-          test -f .output/public/rendez-vous/index.html
-          test -f .output/public/actualites/index.html
-          test -f .output/public/predications/index.html
-          test -f .output/public/articles/index.html
-          echo "Static output ready:"
-          find .output/public -maxdepth 3 -name index.html | sort
+          set -Eeuo pipefail
+
+          OUTPUT_DIR=".output/public"
+          REQUIRED_PAGES=(
+            "index.html"
+            "eglise/index.html"
+            "contact/index.html"
+            "rendez-vous/index.html"
+            "actualites/index.html"
+            "predications/index.html"
+            "articles/index.html"
+          )
+
+          if [[ ! -d "$OUTPUT_DIR" ]]; then
+            echo "::error::Le dossier $OUTPUT_DIR n'existe pas. La génération Nuxt n'a pas produit de sortie statique."
+            exit 1
+          fi
+
+          missing=0
+          for page in "${REQUIRED_PAGES[@]}"; do
+            if [[ -s "$OUTPUT_DIR/$page" ]]; then
+              echo "OK  $page"
+            else
+              echo "::error::Page statique absente ou vide : $OUTPUT_DIR/$page"
+              missing=1
+            fi
+          done
+
+          if [[ "$missing" -ne 0 ]]; then
+            echo "::error::La validation des pages générées a échoué."
+            exit 1
+          fi
+
+          echo
+          echo "Fichiers HTML générés :"
+          find "$OUTPUT_DIR" -type f -name '*.html' | sort
+          echo
+          echo "Taille de la sortie :"
+          du -sh "$OUTPUT_DIR"
+
+      - name: Upload static site artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gagneurs-dames-static-site
+          path: .output/public/
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Build summary
+        if: success()
+        run: |
+          {
+            echo "## Build SSG : réussi"
+            echo ""
+            echo "- Commit : `$GITHUB_SHA`"
+            echo "- Node.js : `$(node --version)`"
+            echo "- Sortie : `.output/public/`"
+            echo "- Artefact : `gagneurs-dames-static-site`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build diagnostics
+        if: failure()
+        shell: bash
+        run: |
+          {
+            echo "## Build SSG : échec"
+            echo ""
+            echo "Étape en échec : consultez les logs ci-dessus."
+            echo "- Vérifier la version Node.js et le lockfile npm."
+            echo "- Vérifier les erreurs de `npm ci` et de `npm run typecheck`."
+            echo "- Vérifier les erreurs de prerender Nuxt et les routes obligatoires."
+            echo ""
+            echo "Informations de diagnostic :"
+            node --version || true
+            npm --version || true
+            echo "Dossier .output :"
+            ls -la .output 2>/dev/null || true
+            echo "Cache npm :"
+            npm config get cache || true
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          NPM_CACHE="$(npm config get cache 2>/dev/null || true)"
+          if [[ -n "$NPM_CACHE" && -d "$NPM_CACHE/_logs" ]]; then
+            echo "Derniers journaux npm disponibles :"
+            find "$NPM_CACHE/_logs" -maxdepth 1 -type f -name '*-debug-0.log' -printf '%T@ %p\n' | sort -nr | head -n 2 | cut -d' ' -f2- | while read -r log; do
+              echo "::group::$(basename "$log")"
+              tail -n 80 "$log"
+              echo "::endgroup::"
+            done
+          fi
+
+  deploy:
+    name: Deploy - Transfer to o2switch
+    runs-on: ubuntu-latest
+    needs: build
+    timeout-minutes: 20
+    environment: production
+
+    steps:
+      - name: Download generated site
+        uses: actions/download-artifact@v4
+        with:
+          name: gagneurs-dames-static-site
+          path: public/
+
+      - name: Validate deployment package
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          test -s public/index.html || {
+            echo "::error::index.html est absent de l'artefact téléchargé."
+            exit 1
+          }
+
+          echo "Contenu de l'artefact :"
+          find public -maxdepth 3 -type f | sort | head -n 100
+          echo
+          echo "Nombre de fichiers : $(find public -type f | wc -l)"
+          echo "Taille : $(du -sh public | cut -f1)"
+
+      - name: Check FTP configuration
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_REMOTE_DIR: ${{ secrets.FTP_REMOTE_DIR }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+
+          [[ -n "$FTP_SERVER" ]] || { echo "::error::Secret FTP_SERVER manquant."; exit 1; }
+          [[ -n "$FTP_USERNAME" ]] || { echo "::error::Secret FTP_USERNAME manquant."; exit 1; }
+          [[ -n "$FTP_PASSWORD" ]] || { echo "::error::Secret FTP_PASSWORD manquant."; exit 1; }
+          [[ -n "$FTP_REMOTE_DIR" ]] || { echo "::error::Secret FTP_REMOTE_DIR manquant."; exit 1; }
+
+          echo "Configuration FTPS : secrets présents."
+          echo "Répertoire distant configuré : oui (valeur masquée)."
 
       - name: Deploy static files to o2switch over FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
@@ -64,6 +202,42 @@ jobs:
           protocol: ftps
           port: 21
           server-dir: ${{ secrets.FTP_REMOTE_DIR }}
-          local-dir: .output/public/
-          dry-run: ${{ inputs.dry_run || false }}
+          local-dir: public/
+          dry-run: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}
           dangerous-clean-slate: false
+
+      - name: Deployment summary
+        if: success()
+        run: |
+          {
+            echo "## Déploiement o2switch : réussi"
+            echo ""
+            echo "- Commit : `$GITHUB_SHA`"
+            echo "- Protocole : FTPS"
+            echo "- Port : 21"
+            echo "- Source : artefact `gagneurs-dames-static-site`"
+            echo "- Nettoyage intégral du serveur : désactivé"
+            if [[ "${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || false }}" == "true" ]]; then
+              echo "- Mode : simulation (dry-run)"
+            else
+              echo "- Mode : transfert"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Deployment diagnostics
+        if: failure()
+        run: |
+          {
+            echo "## Déploiement o2switch : échec"
+            echo ""
+            echo "Le build a réussi, mais le transfert ou une validation du déploiement a échoué."
+            echo ""
+            echo "Points à vérifier :"
+            echo "1. Secrets FTP_SERVER, FTP_USERNAME, FTP_PASSWORD et FTP_REMOTE_DIR."
+            echo "2. Adresse du serveur, identifiants et accès FTPS sur le port 21."
+            echo "3. Chemin distant : il doit désigner le dossier de publication du site et respecter le format attendu par FTP-Deploy-Action."
+            echo "4. Droits d'écriture et espace disque disponibles sur o2switch."
+            echo "5. Logs de l'étape FTP pour identifier le fichier ou l'opération en échec."
+            echo ""
+            echo "Aucun nettoyage intégral du serveur n'est demandé par ce workflow."
+          } >> "$GITHUB_STEP_SUMMARY"
