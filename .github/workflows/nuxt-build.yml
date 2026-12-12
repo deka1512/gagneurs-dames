@@ -20,6 +20,10 @@ jobs:
   generate:
     name: Install, typecheck and generate
     runs-on: ubuntu-latest
+    env:
+      NUXT_WORDPRESS_URL: ${{ secrets.NUXT_WORDPRESS_URL }}
+      NUXT_PUBLIC_SITE_URL: ${{ vars.NUXT_PUBLIC_SITE_URL || 'https://cga.bydeka.net' }}
+      WP_CONFIGURED: ${{ secrets.NUXT_WORDPRESS_URL != '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -37,10 +41,18 @@ jobs:
         run: npm run typecheck
 
       - name: Generate static site
+        if: env.WP_CONFIGURED == 'true'
         run: npm run generate
 
+      - name: Skip static generation when WordPress secret is unavailable
+        if: env.WP_CONFIGURED != 'true'
+        run: echo "NUXT_WORDPRESS_URL is unavailable (for example, on external fork pull requests); static generation is skipped."
+
       - name: Verify static output
+        if: env.WP_CONFIGURED == 'true'
         run: |
           test -f .output/public/index.html
           test -f .output/public/eglise/index.html
           test -f .output/public/articles/index.html
+          test -f .output/public/robots.txt
+          test -f .output/public/sitemap.xml
