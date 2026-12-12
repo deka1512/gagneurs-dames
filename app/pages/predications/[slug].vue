@@ -18,6 +18,9 @@ useSeoMeta({
     return title + ' | Gagneurs d’Âmes'
   },
   description: () => post.value?.excerpt.rendered.replace(/<[^>]*>/g, '').slice(0, 160) || 'Enseignements de la Communauté les Gagneurs d’Âmes.',
+  ogTitle: () => post.value?.title.rendered.replace(/<[^>]*>/g, '') || 'Prédication',
+  ogDescription: () => post.value?.excerpt.rendered.replace(/<[^>]*>/g, '').slice(0, 160) || 'Enseignements de la Communauté les Gagneurs d’Âmes.',
+  ogType: 'article',
 })
 </script>
 
